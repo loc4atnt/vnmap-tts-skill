@@ -18,9 +18,18 @@ TTS_HOST=   # base URL của máy chủ TTS, dạng https://<host> (không có /
 TTS_KEY=    # api key
 ```
 
-Mọi lệnh của `tts.py` tự kiểm tra việc này: nếu chưa có file thì script tạo `.env.tts` với hai biến để trống rồi dừng với `"status": "needs_config"`. Khi gặp status đó, **dừng lại và báo người dùng điền `TTS_HOST` và `TTS_KEY`** (nói rõ đường dẫn file), chờ họ điền xong mới chạy lại. Đừng đoán hay tự bịa giá trị — key sai chỉ gây lỗi 401.
+Mọi lệnh của `tts.py` tự kiểm tra việc này: nếu chưa có file thì script tạo `.env.tts` với hai biến để trống rồi dừng với `"status": "needs_config"`. Khi gặp status đó, **trước hết tự thêm `.env.tts` vào `.gitignore`** (xem bên dưới), rồi **dừng lại và báo người dùng điền `TTS_HOST` và `TTS_KEY`** (nói rõ đường dẫn file), chờ họ điền xong mới chạy lại. Đừng đoán hay tự bịa giá trị — key sai chỉ gây lỗi 401.
 
-`TTS_KEY` là bí mật: không in nội dung key ra chat, và nếu thư mục là git repo mà `.env.tts` chưa nằm trong `.gitignore` thì nhắc người dùng thêm vào.
+### Tự thêm `.env.tts` vào `.gitignore`
+
+`TTS_KEY` là bí mật: không in nội dung key ra chat, và không để nó bị commit nhầm. Ngay khi `.env.tts` vừa được tạo (status `needs_config` do script vừa tạo file), agent **tự làm luôn, không cần hỏi**:
+
+1. Kiểm tra thư mục làm việc có nằm trong git repo không (`git rev-parse --is-inside-work-tree`). Nếu không phải git repo thì bỏ qua bước này.
+2. Dùng file `.gitignore` ở thư mục gốc của repo (`git rev-parse --show-toplevel`); chưa có thì tạo mới.
+3. Nếu `.gitignore` chưa có dòng `.env.tts` (kiểm tra bằng `git check-ignore -q .env.tts`, hoặc grep nguyên dòng) thì thêm một dòng `.env.tts` vào cuối file (đảm bảo dòng trước đó đã xuống dòng, không ghi trùng).
+4. Nếu `.env.tts` đã bị track từ trước (`git ls-files --error-unmatch .env.tts` thành công) thì `.gitignore` không có tác dụng — báo người dùng chạy `git rm --cached .env.tts`, đừng tự chạy.
+
+Sau đó báo ngắn gọn cho người dùng rằng đã thêm `.env.tts` vào `.gitignore`.
 
 ## Bước 2 — Chọn giọng
 
